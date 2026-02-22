@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connect to Wi-Fi | VVL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <style>
+        :root {
+            --accent-orange: #ff6b00;
+            --bg-dark: #0f1118;
+            --bg-card: #181b26;
+            --text-main: #ffffff;
+            --text-muted: #8b949e;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            /* Top align for mobile */
+            padding: 2rem 1rem;
+            max-width: 480px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .brand span {
+            color: var(--accent-orange);
+        }
+
+        .wifi-icon {
+            font-size: 4rem;
+            color: var(--accent-orange);
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 0 10px rgba(255, 107, 0, 0.3));
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 1.1rem;
+            box-sizing: border-box;
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 10px rgba(255, 107, 0, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: var(--accent-orange);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--text-muted);
+            color: var(--text-muted);
+            margin-top: 1rem;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+            width: 100%;
+            text-align: left;
+        }
+
+        .plan-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .plan-item:hover {
+            border-color: var(--accent-orange);
+            background: rgba(255, 107, 0, 0.05);
+        }
+
+        .plan-info h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .plan-info span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .plan-price {
+            font-weight: 700;
+            color: var(--accent-orange);
+        }
+
+        .footer {
+            margin-top: auto;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        /* Modal for Payment */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+            border: 1px solid var(--accent-orange);
+        }
+
+        .buy-section-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .instructions-box {
+            order: -1;
+            /* Mobile: Instructions on top */
+            text-align: left;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 900px;
+            }
+
+            .buy-section-layout {
+                display: grid;
+                grid-template-columns: 1.5fr 1fr;
+                gap: 2rem;
+                align-items: start;
+            }
+
+            .instructions-box {
+                order: unset;
+                margin-top: 0;
+                position: sticky;
+                top: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="brand">VVL <span style="font-weight:300">Wi-Fi</span></div>
+        <span class="material-icons-outlined wifi-icon">wifi</span>
+
+        <!-- Login Section -->
+        <div class="card">
+            <h2>Have a Voucher?</h2>
+            <p>Enter your code to connect instantly.</p>
+            <form action="{{ url_for('hotspot.login_post') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="mac" value="{{ mac }}">
+                <input type="hidden" name="ip" value="{{ ip }}">
+                <input type="hidden" name="link-login-only" value="{{ link_login_only }}">
+
+                <input type="text" name="code" placeholder="1234-5678" required>
+                <button type="submit" class="btn btn-primary">CONNECT</button>
+            </form>
+        </div>
+
+        <!-- Buy Section -->
+        <div class="card">
+            <h2>Buy Internet Access</h2>
+            <p>Pay easily via M-PESA.</p>
+
+            <div class="buy-section-layout">
+                <div class="plans-container">
+                    <div class="plans-grid">
+                        {% for plan in plans %}
+                        <div class="plan-item"
+                            onclick="openPaymentModal('{{ plan.id }}', '{{ plan.name_plan }}', '{{ plan.price }}')">
+                            <div class="plan-info">
+                                <h3>{{ plan.name_plan }}</h3>
+                                <span>{{ plan.validity }} {{ plan.validity_unit }} @ {{ plan.limit_str or 'Unlimited'
+                                    }}</span>
+                            </div>
+                            <div class="plan-price">KES {{ plan.price }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if free_plan %}
+                    <form action="{{ url_for('hotspot.login_post') }}" method="POST" style="margin-top: 1rem;">
+                        <input type="hidden" name="mac" value="{{ mac }}">
+                        <input type="hidden" name="code" value="FREE_TRIAL">
+                        <button class="btn btn-outline" style="border-color: #00ff7f; color: #00ff7f;">Try Free
+                            Trial</button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <div class="instructions-box">
+                    <h3 style="font-size: 0.9rem; margin-top: 0; color: var(--accent-orange);">How to Purchase:</h3>
+                    <ol
+                        style="margin: 0; padding-left: 1.2rem; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+                        <li>Tap the package you want</li>
+                        <li>Enter M-PESA phone number</li>
+                        <li>Click <b>PAY NOW</b></li>
+                        <li>Enter M-PESA PIN on your phone</li>
+                        <li>Wait ~10s to be connected</li>
+                    </ol>
+                    <p style="font-size: 0.8rem; margin: 0.5rem 0 0 0; color: var(--text-muted);">
+                        If not connected, contact support.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Powered by VVL Systems<br>
+        Support: 0700-123-456
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <h3 id="planNameDisplay">Plan</h3>
+            <p>Enter your M-PESA number to pay <span id="priceDisplay" style="color:var(--accent-orange)"></span></p>
+
+            <form id="paymentForm" onsubmit="handlePayment(event)">
+                <input type="hidden" id="planId" name="plan_id">
+
+                <div style="text-align:left; margin-bottom:10px;">
+                    <label style="font-size:0.9rem; color: var(--text-muted);">
+                        <input type="checkbox" id="giftCheckbox" onchange="toggleGiftInput()"> Gift to a friend?
+                    </label>
+                </div>
+
+                <input type="tel" id="recipientPhone" placeholder="Friend's Phone (07...)"
+                    style="display:none; margin-bottom:10px; border-color:var(--accent-orange);">
+
+                <input type="tel" id="phoneNumber" placeholder="M-PESA Number (07...)" required autofocus>
+
+                <button type="submit" class="btn btn-primary">PAY NOW</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            </form>
+            <p id="paymentStatus" style="font-size:0.8rem; margin-top:10px; display:none;">Waiting for payment...</p>
+        </div>
+    </div>
+
+    <script>
+        function openPaymentModal(id, name, price) {
+            document.getElementById('planId').value = id;
+            document.getElementById('planNameDisplay').innerText = name;
+            document.getElementById('priceDisplay').innerText = 'KES ' + price;
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        function toggleGiftInput() {
+            const isGift = document.getElementById('giftCheckbox').checked;
+            const recipientInput = document.getElementById('recipientPhone');
+            if (isGift) {
+                recipientInput.style.display = 'block';
+                recipientInput.required = true;
+                document.getElementById('phoneNumber').placeholder = "Your M-PESA Number (Payer)";
+            } else {
+                recipientInput.style.display = 'none';
+                recipientInput.required = false;
+                recipientInput.value = '';
+                document.getElementById('phoneNumber').placeholder = "M-PESA Number (07...)";
+            }
+        }
+
+        function handlePayment(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const status = document.getElementById('paymentStatus');
+            const phone = document.getElementById('phoneNumber').value;
+            const recipient = document.getElementById('recipientPhone').value;
+            const planId = document.getElementById('planId').value;
+
+            btn.disabled = true;
+            btn.innerText = 'Sending STK...';
+            status.style.display = 'block';
+            status.innerText = 'Check your phone to complete payment.';
+
+            const payload = {
+                phone: phone,
+                plan_id: planId,
+                mac: "{{ mac }}"
+            };
+
+            if (recipient) {
+                payload.recipient_phone = recipient;
+            }
+
+            // Call backend API
+            fetch("{{ url_for('hotspot.init_payment') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': "{{ csrf_token() }}"
+                },
+                body: JSON.stringify(payload)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        status.innerText = 'STK Sent! Waiting for confirmation...';
+                        // Poll for status or wait for webhook (mock for now)
+                        setTimeout(() => {
+                            window.location.reload(); // Reload to show instructions or auto-login
+                        }, 5000);
+                    } else {
+                        status.innerText = 'Error: ' + data.message;
+                        btn.disabled = false;
+                        btn.innerText = 'PAY NOW';
+                    }
+                })
+                .catch(err => {
+                    status.innerText = 'Network Error';
+                    btn.disabled = false;
+                });
+        }
+    </script>
+
+</body>
+
+</html>

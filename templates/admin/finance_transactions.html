@@ -1,0 +1,72 @@
+{% extends "layouts/admin.html" %}
+
+{% block page_title %}TRANSACTIONS HISTORY{% endblock %}
+
+{% block admin_content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 class="text-muted" style="margin: 0;">ALL TRANSACTIONS</h3>
+        <a href="{{ url_for('admin.finance_dashboard') }}" class="btn"
+            style="border: 1px solid var(--border-color); color: var(--text-muted); padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px;">Back
+            to Finance</a>
+    </div>
+
+    <!-- Transactions Table -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+            <thead>
+                <tr
+                    style="border-bottom: 1px solid var(--border-color); text-align: left; color: var(--text-muted); text-transform: uppercase; font-size: 0.8rem;">
+                    <th style="padding: 1rem 0.5rem;"># Invoice</th>
+                    <th style="padding: 1rem 0.5rem;">Date</th>
+                    <th style="padding: 1rem 0.5rem;">User</th>
+                    <th style="padding: 1rem 0.5rem;">Plan</th>
+                    <th style="padding: 1rem 0.5rem;">Method</th>
+                    <th style="padding: 1rem 0.5rem; text-align: right;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for txn in pagination.items %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem 0.5rem; font-family: monospace; color: var(--text-muted);">{{ txn.invoice
+                        }}</td>
+                    <td style="padding: 1rem 0.5rem;">
+                        <div>{{ txn.recharged_on.strftime('%Y-%m-%d') }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">{{ txn.recharged_time }}</div>
+                    </td>
+                    <td style="padding: 1rem 0.5rem; font-weight: 600; color: white;">{{ txn.username }}</td>
+                    <td style="padding: 1rem 0.5rem;">
+                        <span class="badge" style="background: rgba(255,255,255,0.1);">{{ txn.plan_name }}</span>
+                    </td>
+                    <td style="padding: 1rem 0.5rem; color: var(--text-muted);">{{ txn.method }}</td>
+                    <td style="padding: 1rem 0.5rem; text-align: right; color: var(--accent-orange); font-weight: 600;">
+                        {{ txn.price_as_decimal }} KES
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-muted);">No transactions
+                        found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div style="margin-top: 2rem; display: flex; justify-content: center;">
+        {% for page_num in pagination.iter_pages() %}
+        {% if page_num %}
+        <a href="{{ url_for('admin.finance_transactions', page=page_num) }}"
+            style="padding: 0.5rem 1rem; margin: 0 2px; border: 1px solid var(--border-color); color: {% if page_num == pagination.page %}white{% else %}var(--text-muted){% endif %}; background: {% if page_num == pagination.page %}var(--accent-orange){% else %}transparent{% endif %}; text-decoration: none; border-radius: 4px;">
+            {{ page_num }}
+        </a>
+        {% else %}
+        <span style="padding: 0.5rem;">...</span>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

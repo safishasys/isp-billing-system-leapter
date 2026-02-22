@@ -1,0 +1,15 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}System Error{% endblock %}
+
+{% block content %}
+<div
+    style="height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: var(--bg-dark); color: white;">
+    <h1 style="font-size: 5rem; color: #ff4d4d; margin: 0;">500</h1>
+    <h2 style="margin: 1rem 0;">Internal Server Error</h2>
+    <p class="text-muted" style="max-width: 400px; margin-bottom: 2rem;">
+        Something went wrong on our end. The error has been logged and our team has been notified.
+    </p>
+    <a href="/" class="btn btn-primary" style="text-decoration: none; padding: 1rem 2rem;">Return Home</a>
+</div>
+{% endblock %}

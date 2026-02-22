@@ -1,0 +1,1 @@
+Original: mysql+pymysql://root:@localhost:3307/phpnuxbill?charset=utf8mb4

@@ -1,0 +1,61 @@
+{% extends "layouts/agent.html" %}
+
+{% block page_title %}MY DASHBOARD{% endblock %}
+
+{% block agent_content %}
+<div class="card-grid" style="grid-template-columns: 1fr;">
+
+    <!-- Sales Summary -->
+    <div class="card glow-box" style="text-align: center;">
+        <span class="stat-label">SALES TODAY</span>
+        <div class="stat-value text-orange">{{ sales_today }}</div>
+        <div class="text-muted" style="margin-top: 0.5rem; font-size: 0.9rem;">Commission: KES 0.00</div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <a href="#" class="card"
+            style="text-decoration: none; text-align: center; border: 1px solid var(--accent-orange); background: rgba(255,107,0,0.1);">
+            <span class="material-icons-outlined"
+                style="font-size: 2rem; color: var(--accent-orange); margin-bottom: 0.5rem;">bolt</span>
+            <div style="color: var(--text-main); font-weight: 600;">RECHARGE</div>
+        </a>
+
+        <a href="#" class="card"
+            style="text-decoration: none; text-align: center; border: 1px solid var(--border-color); background: rgba(255,255,255,0.05);">
+            <span class="material-icons-outlined"
+                style="font-size: 2rem; color: var(--text-main); margin-bottom: 0.5rem;">person_add</span>
+            <div style="color: var(--text-main); font-weight: 600;">NEW USER</div>
+        </a>
+    </div>
+
+    <!-- Recent Activity -->
+    <h3 class="text-muted" style="margin-top: 1rem;">RECENT DEALS</h3>
+    <div class="card" style="padding: 0;">
+        <table style="font-size: 0.9rem;">
+            <thead>
+                <tr>
+                    <th style="padding: 0.8rem;">Time</th>
+                    <th style="padding: 0.8rem;">Action</th>
+                    <th style="padding: 0.8rem;">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in recent_tx %}
+                <tr>
+                    <td style="padding: 0.8rem;">{{ tx.timestamp.strftime('%H:%M') }}</td>
+                    <td style="padding: 0.8rem;">{{ tx.type }}</td>
+                    <td style="padding: 0.8rem;" class="text-orange">{{ tx.amount }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" style="text-align: center; padding: 1rem; color: var(--text-muted);">No activity
+                        today.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

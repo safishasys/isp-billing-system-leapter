@@ -1,0 +1,262 @@
+{% extends "layouts/admin.html" %}
+
+{% block page_title %}DASHBOARD{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block admin_content %}
+<!-- Header / Welcome -->
+<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+    <div>
+        <div style="color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Admin
+            Console</div>
+        <h1 style="margin: 0; font-size: 2rem;">Good day, <span style="color: var(--accent-orange);">{{
+                current_user.fullname or current_user.username }}</span> 👋</h1>
+        <div style="color: var(--text-muted); margin-top: 5px;">{{ current_time_str }}</div>
+    </div>
+    <div style="text-align: right;">
+        <span class="badge badge-success" style="font-size: 1rem; padding: 0.5rem 1rem;">SYSTEM ONLINE</span>
+    </div>
+</div>
+
+<!-- TOP METRICS GRID -->
+<div class="card-grid"
+    style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+
+    <!-- 1. Revenue -->
+    <div class="card glow-box"
+        style="background: linear-gradient(135deg, rgba(255,107,0,0.15) 0%, rgba(255,107,0,0.05) 100%); border: 1px solid rgba(255,107,0,0.3);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <span class="stat-label" style="color: var(--accent-orange);">REVENUE (MONTH)</span>
+                <div class="stat-value text-white">{{ stats.revenue_month }} <small
+                        style="font-size: 1rem; color: var(--text-muted);">KES</small></div>
+            </div>
+            <div
+                style="background: rgba(255,107,0,0.2); padding: 10px; border-radius: 50%; color: var(--accent-orange);">
+                <span class="material-icons-outlined">payments</span>
+            </div>
+        </div>
+        <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+            Total earned this month
+        </div>
+    </div>
+
+    <!-- 2. Active Users -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <span class="stat-label">TOTAL CLIENTS</span>
+                <div class="stat-value text-white">{{ stats.total_users }}</div>
+            </div>
+            <div style="background: rgba(0, 188, 212, 0.1); padding: 10px; border-radius: 50%; color: #00bcd4;">
+                <span class="material-icons-outlined">group</span>
+            </div>
+        </div>
+        <div style="margin-top: 1rem; font-size: 0.85rem;">
+            <span style="color: var(--accent-orange);">{{ stats.active_users }} Active Now</span>
+        </div>
+    </div>
+
+    <!-- 3. SMS Balance (Mock) -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <span class="stat-label">SMS BALANCE</span>
+                <div class="stat-value text-white">2,845</div>
+            </div>
+            <div style="background: rgba(255, 255, 255, 0.1); padding: 10px; border-radius: 50%; color: white;">
+                <span class="material-icons-outlined">sms</span>
+            </div>
+        </div>
+        <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+            Available messages
+        </div>
+    </div>
+
+    <!-- 4. Online Routers -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <span class="stat-label">ROUTERS ONLINE</span>
+                <div class="stat-value text-white">{{ stats.online_routers }}</div>
+            </div>
+            <div style="background: rgba(0, 255, 127, 0.1); padding: 10px; border-radius: 50%; color: #00ff7f;">
+                <span class="material-icons-outlined">dns</span>
+            </div>
+        </div>
+        <div style="margin-top: 1rem; font-size: 0.8rem; color: #00ff7f;">
+            Operational
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW 1: Finance & Active Trend -->
+<div class="card-grid" style="grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+    <!-- Finance Chart -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            <h3>Payments & Expenses</h3>
+            <select
+                style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: var(--text-muted); padding: 5px; border-radius: 4px;">
+                <option>This Year</option>
+            </select>
+        </div>
+        <div style="position: relative; height: 300px; width: 100%;">
+            <canvas id="financeChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Package Utilization -->
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">Package Utilization</h3>
+        <div style="position: relative; height: 250px; width: 100%; display: flex; justify-content: center;">
+            <canvas id="packageChart"></canvas>
+        </div>
+        <div style="text-align: center; margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+            Distribution of active packages in use.
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW 2: Growth & Recent -->
+<div class="card-grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+    <!-- Customer Growth -->
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">Customer Growth</h3>
+        <div style="position: relative; height: 250px; width: 100%;">
+            <canvas id="growthChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Recharges -->
+    <div class="card" style="display: flex; flex-direction: column;">
+        <h3 style="margin-bottom: 1rem;">Recent Recharges</h3>
+        <div style="flex: 1; overflow-y: auto;">
+            {% if recent_recharges %}
+            <table style="width: 100%; font-size: 0.85rem; border-collapse: collapse;">
+                <tbody>
+                    {% for txn in recent_recharges %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 8px 0;">
+                            <div style="font-weight: 600; color: white;">{{ txn.username }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ txn.plan_name }}</div>
+                        </td>
+                        <td style="text-align: right; padding: 8px 0;">
+                            <div style="color: var(--accent-orange); font-weight: 600;">{{ txn.price_as_decimal }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">{{ txn.recharged_time }}</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; color: var(--text-muted); padding: 2rem;">No recent activity</div>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('admin.finance_transactions') }}"
+            style="display: block; text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--accent-orange); text-decoration: none;">View
+            All</a>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Shared Chart Options
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { labels: { color: '#ccc', font: { family: 'Inter' } } }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#888' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#888' }
+                }
+            }
+        };
+
+        // 1. Finance Chart
+        fetch("{{ url_for('admin.dashboard_chart_data', type='finance') }}")
+            .then(res => res.json())
+            .then(data => {
+                new Chart(document.getElementById('financeChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [
+                            {
+                                label: 'Revenue',
+                                data: data.revenue,
+                                backgroundColor: '#ff6b00',
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Expenses',
+                                data: data.expenses,
+                                backgroundColor: '#ff4d4d',
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: commonOptions
+                });
+            });
+
+        // 2. Package Chart (Doughnut)
+        fetch("{{ url_for('admin.dashboard_chart_data', type='packages') }}")
+            .then(res => res.json())
+            .then(data => {
+                new Chart(document.getElementById('packageChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.data,
+                            backgroundColor: ['#ff6b00', '#00bcd4', '#00ff7f', '#e91e63', '#9c27b0'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#ccc' } }
+                        }
+                    }
+                });
+            });
+
+        // 3. Growth Chart (Line)
+        fetch("{{ url_for('admin.dashboard_chart_data', type='growth') }}")
+            .then(res => res.json())
+            .then(data => {
+                new Chart(document.getElementById('growthChart'), {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'New Customers',
+                            data: data.data,
+                            borderColor: '#00bcd4',
+                            backgroundColor: 'rgba(0, 188, 212, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: commonOptions
+                });
+            });
+    });
+</script>
+{% endblock %}

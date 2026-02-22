@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{ trx.trx_invoice }}</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 2rem;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 1rem;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6b00;
+        }
+
+        .invoice-details {
+            text-align: right;
+        }
+
+        .invoice-details h1 {
+            margin: 0;
+            color: #555;
+        }
+
+        .meta {
+            color: #888;
+            margin-top: 0.5rem;
+        }
+
+        .addresses {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+        }
+
+        .addr-box h3 {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+
+        th {
+            text-align: left;
+            background: #f9f9f9;
+            padding: 1rem;
+            border-bottom: 1px solid #ddd;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .total-box {
+            text-align: right;
+        }
+
+        .total-row {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 4rem;
+            text-align: center;
+            color: #888;
+            font-size: 0.8rem;
+            border-top: 1px solid #eee;
+            padding-top: 1rem;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body onload="window.print()">
+
+    <div class="no-print" style="text-align:right; margin-bottom:1rem;">
+        <button onclick="window.print()" style="padding:0.5rem 1rem; cursor:pointer;">Print / Save as PDF</button>
+    </div>
+
+    <div class="header">
+        <div class="logo">VVL Wi-Fi</div>
+        <div class="invoice-details">
+            <h1>INVOICE</h1>
+            <div class="meta">#{{ trx.trx_invoice }}</div>
+            <div class="meta">Date: {{ trx.created_date.strftime('%d %b %Y') }}</div>
+        </div>
+    </div>
+
+    <div class="addresses">
+        <div class="addr-box">
+            <h3>From:</h3>
+            <strong>VVL Wi-Fi Systems</strong><br>
+            Nairobi, Kenya<br>
+            Support: 0700 000 000<br>
+            Email: support@vvl.co.ke
+        </div>
+        <div class="addr-box" style="text-align:right;">
+            <h3>Bill To:</h3>
+            <strong>{{ customer.fullname }}</strong><br>
+            {{ customer.username }}<br>
+            {{ customer.phonenumber }}
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Service Type</th>
+                <th style="text-align:right;">Amount (KES)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Internet Subscription Renewal: {{ trx.plan_name }}</td>
+                <td>PPPoE / Hotspot</td>
+                <td style="text-align:right;">{{ trx.price }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total-box">
+        <p>Subtotal: {{ trx.price }}</p>
+        <p>Tax (0%): 0.00</p>
+        <p class="total-row">Total Paid: KES {{ trx.price }}</p>
+        <p style="color:green; font-weight:bold;">PAID VIA M-PESA</p>
+        <p style="font-size:0.9rem; color:#666;">Ref: {{ trx.gateway_trx_id }}</p>
+    </div>
+
+    <div class="footer">
+        Thank you for your business. This is a computer-generated invoice.
+    </div>
+
+</body>
+
+</html>

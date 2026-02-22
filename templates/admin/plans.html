@@ -1,0 +1,258 @@
+{% extends "layouts/admin.html" %}
+
+{% block page_title %}PACKAGES{% endblock %}
+
+{% block admin_content %}
+<!-- Header Actions -->
+<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+    <div>
+        <h2 style="margin: 0; font-size: 1.5rem;">Packages</h2>
+        <p style="color: var(--text-muted); margin-top: 0.5rem; font-size: 0.9rem; max-width: 600px;">
+            Manage internet packages for your clients - create pricing plans, set speeds, configure schedules and assign
+            to MikroTik devices
+        </p>
+    </div>
+    <div style="display: flex; gap: 1rem;">
+        <button class="btn"
+            style="background: rgba(0, 188, 212, 0.1); color: #00bcd4; border: 1px solid rgba(0, 188, 212, 0.3);">
+            <span class="material-icons-outlined"
+                style="font-size: 1rem; vertical-align: middle; margin-right: 5px;">auto_fix_high</span> Quick Templates
+        </button>
+        <button class="btn"
+            style="background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid var(--border-color);">
+            <span class="material-icons-outlined"
+                style="font-size: 1rem; vertical-align: middle; margin-right: 5px;">help_outline</span> Package Guide
+        </button>
+        <button onclick="document.getElementById('addPlanModal').style.display='flex'" class="btn"
+            style="background: var(--accent-orange); color: white; border: none;">
+            <span class="material-icons-outlined"
+                style="font-size: 1rem; vertical-align: middle; margin-right: 5px;">add_box</span> Create Package
+        </button>
+    </div>
+</div>
+
+<!-- Tabs & Search -->
+<div class="card" style="padding: 0; overflow: hidden; margin-bottom: 2rem;">
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-color);">
+        <!-- Tabs -->
+        <div style="display: flex; gap: 1.5rem;">
+            <a href="{{ url_for('admin.plans_list', type='all') }}"
+                style="text-decoration: none; color: {% if current_filter == 'all' %}var(--accent-orange){% else %}var(--text-muted){% endif %}; font-weight: 600; padding-bottom: 2px; border-bottom: 2px solid {% if current_filter == 'all' %}var(--accent-orange){% else %}transparent{% endif %};">
+                <span class="material-icons-outlined"
+                    style="font-size: 1rem; vertical-align: middle; margin-right: 5px;">apps</span>
+                All <span
+                    style="background: rgba(255,107,0,0.1); color: var(--accent-orange); padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-left: 5px;">{{
+                    counts.all }}</span>
+            </a>
+            <a href="{{ url_for('admin.plans_list', type='hotspot') }}"
+                style="text-decoration: none; color: {% if current_filter == 'hotspot' %}var(--accent-orange){% else %}var(--text-muted){% endif %}; font-weight: 600; padding-bottom: 2px; border-bottom: 2px solid {% if current_filter == 'hotspot' %}var(--accent-orange){% else %}transparent{% endif %};">
+                <span class="material-icons-outlined"
+                    style="font-size: 1rem; vertical-align: middle; margin-right: 5px;">wifi</span>
+                Hotspot <span
+                    style="background: rgba(255,255,255,0.1); color: var(--text-muted); padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-left: 5px;">{{
+                    counts.hotspot }}</span>
+            </a>
+            <a href="{{ url_for('admin.plans_list', type='pppoe') }}"
+                style="text-decoration: none; color: {% if current_filter == 'pppoe' %}var(--accent-orange){% else %}var(--text-muted){% endif %}; font-weight: 600; padding-bottom: 2px; border-bottom: 2px solid {% if current_filter == 'pppoe' %}var(--accent-orange){% else %}transparent{% endif %};">
+                <span class="material-icons-outlined"
+                    style="font-size: 1rem; vertical-align: middle; margin-right: 5px;">router</span>
+                PPPoE <span
+                    style="background: rgba(255,255,255,0.1); color: var(--text-muted); padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; margin-left: 5px;">{{
+                    counts.pppoe }}</span>
+            </a>
+        </div>
+
+        <!-- Search -->
+        <div style="position: relative;">
+            <span class="material-icons-outlined"
+                style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 1.2rem;">search</span>
+            <input type="text" placeholder="Search"
+                style="padding: 0.5rem 1rem 0.5rem 2.5rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px; min-width: 250px;">
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+            <thead>
+                <tr
+                    style="border-bottom: 1px solid var(--border-color); text-align: left; background: rgba(255,255,255,0.02);">
+                    <th style="padding: 1rem; width: 40px;"><input type="checkbox"></th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 600;">Name</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 600;">Price</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 600;">Speed</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 600;">Time</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 600;">Type</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 600;">Devices</th>
+                    <th style="padding: 1rem; color: var(--text-muted); font-weight: 600;">Enabled</th>
+                    <th style="padding: 1rem; width: 50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in plans %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;"
+                    onmouseover="this.style.background='rgba(255,255,255,0.02)'"
+                    onmouseout="this.style.background='transparent'">
+                    <td style="padding: 1rem;"><input type="checkbox"></td>
+                    <td style="padding: 1rem; font-weight: 500; color: white;">{{ plan.name_plan }}</td>
+                    <td style="padding: 1rem; color: var(--accent-orange);">{{ plan.price }}</td>
+                    <td style="padding: 1rem; color: var(--text-muted);">
+                        {% if plan.bandwidth %}
+                        {{ plan.bandwidth.display_name }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem; color: white;">{{ plan.validity }} {{ plan.validity_unit }}</td>
+                    <td style="padding: 1rem; color: var(--text-muted);">{{ plan.type }}</td>
+                    <td style="padding: 1rem; color: var(--text-muted);">{{ plan.shared_users or 1 }}</td>
+                    <td style="padding: 1rem;">
+                        {% if plan.enabled %}
+                        <span
+                            style="background: rgba(0, 255, 127, 0.15); color: #00ff7f; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;">Yes</span>
+                        {% else %}
+                        <span
+                            style="background: rgba(255, 77, 77, 0.15); color: #ff4d4d; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;">No</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem; text-align: right;">
+                        <div style="position: relative; display: inline-block;" class="dropdown-container">
+                            <span class="material-icons-outlined" style="cursor: pointer; color: var(--text-muted);"
+                                onclick="this.nextElementSibling.style.display = (this.nextElementSibling.style.display === 'block') ? 'none' : 'block'">more_vert</span>
+                            <div class="dropdown-menu"
+                                style="display: none; position: absolute; right: 0; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 4px; min-width: 120px; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                                <a href="#"
+                                    style="display: block; padding: 0.5rem 1rem; color: white; text-decoration: none; font-size: 0.9rem;">Edit</a>
+                                <form action="{{ url_for('admin.plan_delete', id=plan.id) }}" method="POST"
+                                    onsubmit="return confirm('Delete plan?');" style="margin: 0;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit"
+                                        style="display: block; width: 100%; text-align: left; padding: 0.5rem 1rem; background: none; border: none; color: #ff4d4d; cursor: pointer; font-size: 0.9rem;">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 3rem; color: var(--text-muted);">No plans found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination / Footer -->
+        <div
+            style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem;">
+            <div>Showing {{ plans|length }} results</div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                Per page
+                <select
+                    style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; padding: 2px 5px; border-radius: 4px;">
+                    <option>20</option>
+                    <option>50</option>
+                    <option>100</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Plan Modal -->
+<div id="addPlanModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+    <div
+        style="background: var(--bg-card); width: 450px; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="margin: 0;">Create Package</h2>
+            <span class="material-icons-outlined" onclick="document.getElementById('addPlanModal').style.display='none'"
+                style="cursor: pointer; color: var(--text-muted);">close</span>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin.plan_add') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div style="margin-bottom: 1rem;">
+                <label
+                    style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Package
+                    Name</label>
+                <input type="text" name="name_plan" required placeholder="e.g. 5Mbps Monthly"
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <label
+                        style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Price
+                        (KES)</label>
+                    <input type="text" name="price" required placeholder="0.00"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                </div>
+                <div>
+                    <label
+                        style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Type</label>
+                    <select name="type"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                        <option value="Hotspot">Hotspot</option>
+                        <option value="PPPOE">PPPoE</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                <div style="flex: 2;">
+                    <label
+                        style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Validity</label>
+                    <input type="number" name="validity" required placeholder="30"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                </div>
+                <div style="flex: 1;">
+                    <label
+                        style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Unit</label>
+                    <select name="validity_unit"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                        <option value="Days">Days</option>
+                        <option value="Months">Months</option>
+                        <option value="Hrs">Hrs</option>
+                        <option value="Mins">Mins</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label
+                    style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Router
+                    Name</label>
+                <input type="text" name="routers" value="all"
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+            </div>
+
+            <div style="text-align: right;">
+                <button type="button" onclick="document.getElementById('addPlanModal').style.display='none'"
+                    style="background: none; border: 1px solid var(--border-color); color: var(--text-muted); padding: 0.8rem 1.5rem; border-radius: 6px; cursor: pointer; margin-right: 1rem;">Cancel</button>
+                <button type="submit"
+                    style="background: var(--accent-orange); border: none; color: white; padding: 0.8rem 1.5rem; border-radius: 6px; cursor: pointer; font-weight: 600;">Create
+                    Package</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function (e) {
+        if (!e.target.matches('.material-icons-outlined')) {
+            var dropdowns = document.getElementsByClassName("dropdown-menu");
+            for (var i = 0; i < dropdowns.length; i++) {
+                var openDropdown = dropdowns[i];
+                if (openDropdown.style.display === 'block') {
+                    openDropdown.style.display = 'none';
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "layouts/base.html" %}
+{% block body_class %}phoenix-layout{% endblock %}
+
+{% block head_extra %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme_phoenix.css') }}">
+<style>
+    /* Inline overrides for layout compatibility if needed */
+    .sidebar-header {
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 2rem;
+    }
+
+    .brand {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-main);
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .brand span {
+        color: var(--accent-orange);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <span class="brand">VVL</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('admin.dashboard') }}"
+                class="nav-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                <span class="material-icons-outlined"
+                    style="vertical-align: middle; margin-right: 10px;">dashboard</span> DASHBOARD
+            </a>
+            <a href="{{ url_for('admin.customers_list') }}"
+                class="nav-item {% if 'customer' in request.endpoint %}active{% endif %}">
+                <span class="material-icons-outlined" style="vertical-align: middle; margin-right: 10px;">people</span>
+                CUSTOMERS
+            </a>
+            <a href="{{ url_for('admin.plans_list') }}"
+                class="nav-item {% if 'plan' in request.endpoint %}active{% endif %}">
+                <span class="material-icons-outlined" style="vertical-align: middle; margin-right: 10px;">layers</span>
+                PLANS
+            </a>
+            <a href="{{ url_for('admin.routers_list') }}"
+                class="nav-item {% if 'router' in request.endpoint %}active{% endif %}">
+                <span class="material-icons-outlined" style="vertical-align: middle; margin-right: 10px;">router</span>
+                ROUTERS
+            </a>
+            <a href="{{ url_for('admin.vouchers_list') }}"
+                class="nav-item {% if 'voucher' in request.endpoint %}active{% endif %}">
+                <span class="material-icons-outlined"
+                    style="vertical-align: middle; margin-right: 10px;">confirmation_number</span> VOUCHERS
+            </a>
+            <a href="{{ url_for('admin.billing_recharge') }}"
+                class="nav-item {% if 'recharge' in request.endpoint %}active{% endif %}">
+                <span class="material-icons-outlined" style="vertical-align: middle; margin-right: 10px;">bolt</span>
+                RECHARGE
+            </a>
+            <a href="{{ url_for('admin.finance_dashboard') }}"
+                class="nav-item {% if 'finance' in request.endpoint %}active{% endif %}">
+                <span class="material-icons-outlined"
+                    style="vertical-align: middle; margin-right: 10px;">attach_money</span>
+                FINANCE
+            </a>
+            <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                <a href="{{ url_for('admin.settings_page') }}"
+                    class="nav-item {% if 'settings' in request.endpoint %}active{% endif %}">
+                    <span class="material-icons-outlined"
+                        style="vertical-align: middle; margin-right: 10px;">settings</span>
+                    SETTINGS
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="nav-item" style="color: #ff4d4d;">
+                    <span class="material-icons-outlined"
+                        style="vertical-align: middle; margin-right: 10px;">logout</span> LOGOUT
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div style="margin-bottom: 20px;">
+            {% for category, message in messages %}
+            <div class="badge badge-{{ category }}"
+                style="display: block; padding: 1rem; margin-bottom: 0.5rem; text-align: center;">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block admin_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{
+  "initialize": {
+    "jsonrpc": "2.0",
+    "result": {
+      "protocolVersion": "2024-11-05",
+      "serverInfo": {
+        "name": "leapter-runtime-d1ab4c29-985f-4052-8c15-640bdc1b67c5",
+        "version": "1.0.0"
+      },
+      "capabilities": {
+        "tools": {}
+      }
+    },
+    "id": 1
+  },
+  "tools_list": {
+    "jsonrpc": "2.0",
+    "result": {
+      "tools": [
+        {
+          "name": "isp_billing_system_with_gifting_mechanism",
+          "description": "This document defines the logic for an ISP billing system that handles both standard customer payments and a \"Pay for a Friend\" gifting feature. It outlines the decision flow, data inputs, validation checks, and outputs for processing payments, activating services, and managing loyalty points, ensuring that gift payments are correctly attributed to the recipient.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "payer_customer_id": {
+                "type": "string",
+                "description": "The unique identifier for the customer making the payment."
+              },
+              "recipient_customer_id": {
+                "type": "string",
+                "description": "The unique identifier for the friend receiving the gifted service (NULL if personal)."
+              },
+              "is_gift_payment": {
+                "type": "boolean",
+                "description": "Flag indicating if this is a gift payment."
+              },
+              "plan_id": {
+                "type": "string",
+                "description": "The unique identifier for the internet plan being purchased."
+              },
+              "plan_price": {
+                "type": "number",
+                "description": "The price of the selected internet plan in KES."
+              },
+              "plan_type": {
+                "type": "string",
+                "enum": [
+                  "daily",
+                  "weekly",
+                  "monthly"
+                ],
+                "description": "The duration of the internet plan. Allowed options are [daily, weekly, monthly]"
+              },
+              "payment_method": {
+                "type": "string",
+                "enum": [
+                  "mpesa",
+                  "voucher",
+                  "cash"
+                ],
+                "description": "The method used for payment. Allowed options are [mpesa, voucher, cash]"
+              },
+              "payer_phone": {
+                "type": "string",
+                "description": "The registered phone number of the payer."
+              },
+              "recipient_phone": {
+                "type": "string",
+                "description": "The registered phone number of the recipient."
+              },
+              "gift_message": {
+                "type": "string",
+                "description": "An optional personal message from the payer to the recipient."
+              }
+            },
+            "required": [
+              "payer_customer_id",
+              "recipient_customer_id",
+              "is_gift_payment",
+              "plan_id",
+              "plan_price",
+              "plan_type",
+              "payment_method",
+              "payer_phone",
+              "recipient_phone",
+              "gift_message"
+            ],
+            "additionalProperties": false,
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          }
+        }
+      ]
+    },
+    "id": 2
+  },
+  "resources_list": {
+    "jsonrpc": "2.0",
+    "error": {
+      "code": -32601,
+      "message": "Method not found: resources/list"
+    },
+    "id": 3
+  },
+  "prompts_list": {
+    "jsonrpc": "2.0",
+    "error": {
+      "code": -32601,
+      "message": "Method not found: prompts/list"
+    },
+    "id": 4
+  }
+}

@@ -1,0 +1,210 @@
+{% extends "layouts/admin.html" %}
+
+{% block page_title %}CUSTOMER MANAGEMENT{% endblock %}
+
+{% block admin_content %}
+<div class="card">
+
+    <!-- TABS / FILTERS -->
+    <div
+        style="display: flex; gap: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; overflow-x: auto;">
+        <a href="{{ url_for('admin.customers_list', type='all') }}"
+            class="tab-link {% if current_filter == 'all' %}active{% endif %}"
+            style="text-decoration: none; color: var(--text-muted); font-weight: 600; padding-bottom: 0.5rem; border-bottom: 2px solid transparent; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-icons-outlined" style="font-size: 1.2rem;">group</span> All
+            <span
+                style="background: rgba(255,107,0,0.1); color: var(--accent-orange); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">{{
+                counts.all }}</span>
+        </a>
+        <a href="{{ url_for('admin.customers_list', type='active') }}"
+            class="tab-link {% if current_filter == 'active' %}active{% endif %}"
+            style="text-decoration: none; color: var(--text-muted); font-weight: 600; padding-bottom: 0.5rem; border-bottom: 2px solid transparent; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-icons-outlined" style="font-size: 1.2rem;">check_circle</span> Active
+            <span
+                style="background: rgba(255,107,0,0.1); color: var(--accent-orange); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">{{
+                counts.active }}</span>
+        </a>
+        <a href="{{ url_for('admin.customers_list', type='hotspot') }}"
+            class="tab-link {% if current_filter == 'hotspot' %}active{% endif %}"
+            style="text-decoration: none; color: var(--text-muted); font-weight: 600; padding-bottom: 0.5rem; border-bottom: 2px solid transparent; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-icons-outlined" style="font-size: 1.2rem;">wifi</span> Hotspot
+            <span
+                style="background: rgba(255,107,0,0.1); color: var(--accent-orange); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">{{
+                counts.hotspot }}</span>
+        </a>
+        <a href="{{ url_for('admin.customers_list', type='pppoe') }}"
+            class="tab-link {% if current_filter == 'pppoe' %}active{% endif %}"
+            style="text-decoration: none; color: var(--text-muted); font-weight: 600; padding-bottom: 0.5rem; border-bottom: 2px solid transparent; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-icons-outlined" style="font-size: 1.2rem;">router</span> PPPoE
+            <span
+                style="background: rgba(255,107,0,0.1); color: var(--accent-orange); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">{{
+                counts.pppoe }}</span>
+        </a>
+        <a href="{{ url_for('admin.customers_list', type='paused') }}"
+            class="tab-link {% if current_filter == 'paused' %}active{% endif %}"
+            style="text-decoration: none; color: var(--text-muted); font-weight: 600; padding-bottom: 0.5rem; border-bottom: 2px solid transparent; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-icons-outlined" style="font-size: 1.2rem;">pause</span> Paused
+            <span
+                style="background: rgba(255,107,0,0.1); color: var(--accent-orange); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">{{
+                counts.paused }}</span>
+        </a>
+        <a href="{{ url_for('admin.customers_list', type='offline') }}"
+            class="tab-link {% if current_filter == 'offline' %}active{% endif %}"
+            style="text-decoration: none; color: var(--text-muted); font-weight: 600; padding-bottom: 0.5rem; border-bottom: 2px solid transparent; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
+            <span class="material-icons-outlined" style="font-size: 1.2rem;">public_off</span> Offline
+            <span
+                style="background: rgba(255,107,0,0.1); color: var(--accent-orange); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;">{{
+                counts.offline }}</span>
+        </a>
+    </div>
+
+    <!-- Actions Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <!-- Search -->
+        <form method="GET" style="display: flex; gap: 0.5rem; flex: 1; max-width: 400px;">
+            <input type="hidden" name="type" value="{{ current_filter }}">
+            <div style="position: relative; flex: 1;">
+                <span class="material-icons-outlined"
+                    style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted);">search</span>
+                <input type="text" name="search" placeholder="Search..." value="{{ search or '' }}"
+                    style="width: 100%; padding: 0.8rem 0.8rem 0.8rem 2.5rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+            </div>
+            <button class="btn" type="button"
+                style="background: none; border: 1px solid var(--border-color); color: var(--text-muted); padding: 0 10px; border-radius: 4px;">
+                <span class="material-icons-outlined">filter_list</span>
+            </button>
+        </form>
+
+        <!-- Buttons -->
+        <div style="display: flex; gap: 0.5rem;">
+            <button class="btn"
+                style="background: white; color: black; border: 1px solid var(--border-color); padding: 0.8rem 1.5rem; border-radius: 4px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                <span class="material-icons-outlined">upload</span> Import Users
+            </button>
+            <button onclick="document.getElementById('addCustomerModal').style.display='flex'" class="btn"
+                style="background: var(--accent-orange); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 4px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                <span class="material-icons-outlined">person_add</span> Create User
+            </button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+            <thead>
+                <tr
+                    style="border-bottom: 1px solid var(--border-color); text-align: left; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <th style="padding: 1rem 0.5rem; width: 40px;">
+                        <input type="checkbox" style="accent-color: var(--accent-orange);">
+                    </th>
+                    <th style="padding: 1rem 0.5rem;">Username</th>
+                    <th style="padding: 1rem 0.5rem;">Phone</th>
+                    <th style="padding: 1rem 0.5rem;">Package</th>
+                    <th style="padding: 1rem 0.5rem;">Expiry</th>
+                    <th style="padding: 1rem 0.5rem;">Status</th>
+                    <th style="padding: 1rem 0.5rem;">Last Online</th>
+                    <th style="padding: 1rem 0.5rem; text-align: right;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in pagination.items %}
+                {% set sub = customer.active_subscription %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;">
+                    <td style="padding: 1rem 0.5rem;">
+                        <input type="checkbox" style="accent-color: var(--accent-orange);">
+                    </td>
+                    <td style="padding: 1rem 0.5rem;">
+                        <div style="font-weight: 600; color: white;">{{ customer.username }}</div>
+                    </td>
+                    <td style="padding: 1rem 0.5rem;">
+                        <span
+                            style="color: purple; background: rgba(128,0,128,0.1); padding: 2px 6px; border-radius: 4px; font-weight: 600;">{{
+                            customer.phonenumber }}</span>
+                    </td>
+                    <td style="padding: 1rem 0.5rem;">
+                        {% if sub %}
+                        <span
+                            style="color: #00ff7f; background: rgba(0,255,127,0.1); padding: 2px 8px; border-radius: 12px; font-weight: 600; font-size: 0.8rem;">{{
+                            sub.namebp }}</span>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem 0.5rem;">
+                        {% if sub %}
+                        <span
+                            style="color: #00ff7f; background: rgba(0,255,127,0.1); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">{{
+                            sub.expiration }}</span>
+                        {% else %}
+                        <span
+                            style="color: #ff4d4d; background: rgba(255,77,77,0.1); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">Expired</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem 0.5rem;">
+                        {% if customer.status == 'Active' %}
+                        <span
+                            style="color: #00ff7f; background: rgba(0,255,127,0.1); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">Active</span>
+                        {% else %}
+                        <span
+                            style="color: #ff4d4d; background: rgba(255,77,77,0.1); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem;">{{
+                            customer.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem 0.5rem;">
+                        <!-- Mock Last Online -->
+                        {% if customer.status == 'Active' %}
+                        <span
+                            style="color: #00ff7f; background: rgba(0,255,127,0.1); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">Online</span>
+                        {% else %}
+                        <span style="color: var(--text-muted);">Never</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem 0.5rem; text-align: right;">
+                        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                            <!-- Menu Button -->
+                            <button class="btn" style="background: none; color: var(--text-muted); padding: 0;">
+                                <span class="material-icons-outlined">more_vert</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                        No users found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Use existing pagination macros if any, or custom -->
+    {% if pagination.pages > 1 %}
+    <div style="margin-top: 2rem; display: flex; justify-content: center;">
+        <!-- Simple Pagination -->
+        {% for page_num in pagination.iter_pages() %}
+        {% if page_num %}
+        <a href="{{ url_for('admin.customers_list', page=page_num, search=search, type=current_filter) }}"
+            style="padding: 0.5rem 1rem; margin: 0 2px; border: 1px solid var(--border-color); color: {% if page_num == pagination.page %}white{% else %}var(--text-muted){% endif %}; background: {% if page_num == pagination.page %}var(--accent-orange){% else %}transparent{% endif %}; text-decoration: none; border-radius: 4px;">
+            {{ page_num }}
+        </a>
+        {% else %}
+        <span style="padding: 0.5rem;">...</span>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- CSS for Active Tab -->
+<style>
+    .tab-link.active {
+        color: var(--accent-orange) !important;
+        border-bottom: 2px solid var(--accent-orange) !important;
+    }
+</style>
+
+<!-- Reuse Modal logic from previous implementation if needed, checking layouts/admin.html -->
+{% endblock %}

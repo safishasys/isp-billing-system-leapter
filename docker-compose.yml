@@ -1,0 +1,107 @@
+version: "3.8"
+
+services:
+  # --- Database ---
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-rootpass}
+      MYSQL_DATABASE: ${DB_NAME:-phpnuxbill}
+      MYSQL_USER: ${DB_USER:-nuxbill}
+      MYSQL_PASSWORD: ${DB_PASS:-StrongPassword123!}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    # Port NOT exposed to host in production (only internal Docker network)
+    expose:
+      - "3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- Redis ---
+  redis:
+    image: redis:7-alpine
+    restart: always
+    # Port NOT exposed to host in production
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- Web Server (FastAPI + Flask) ---
+  web:
+    build: .
+    restart: always
+    # Only expose to Nginx, not to host directly
+    expose:
+      - "5000"
+    env_file: .env
+    environment:
+      # Override DB/Redis to point to Docker service names
+      DB_HOST: db
+      DB_PORT: "3306"
+      REDIS_URL: redis://redis:6379
+      # CRITICAL: Must match the domain Nginx forwards with
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,web}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+
+  # --- Background Worker ---
+  worker:
+    build: .
+    restart: always
+    command: ["arq", "app.worker.WorkerSettings"]
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # --- Database Migrations (run once) ---
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  # --- Nginx Reverse Proxy ---
+  nginx:
+    image: nginx:alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./app/static:/var/www/static:ro
+    depends_on:
+      - web
+
+volumes:
+  mysql_data:
+  redis_data:

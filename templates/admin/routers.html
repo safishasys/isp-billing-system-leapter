@@ -1,0 +1,95 @@
+{% extends "layouts/admin.html" %}
+
+{% block page_title %}NETWORK OVERVIEW{% endblock %}
+
+{% block admin_content %}
+<div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+    <!-- Add Router Button -->
+    <div onclick="document.getElementById('addRouterModal').style.display='block'" class="card glow-box"
+        style="width: 200px; cursor: pointer; text-align: center; border-style: dashed; border-color: var(--accent-orange); background: rgba(255,107,0,0.05); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 150px;">
+        <span class="material-icons-outlined" style="font-size: 3rem; color: var(--accent-orange);">add_circle</span>
+        <span style="margin-top: 1rem; color: var(--accent-orange); font-weight: 600;">ADD NODE</span>
+    </div>
+
+    <!-- Router Cards -->
+    {% for router in routers %}
+    <div class="card" style="width: 250px; position: relative; overflow: hidden;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <span class="material-icons-outlined" style="font-size: 2rem; color: var(--text-muted);">router</span>
+            {% if router.status == 'Online' %}
+            <span class="badge badge-success">ONLINE</span>
+            {% else %}
+            <span class="badge badge-danger">OFFLINE</span>
+            {% endif %}
+        </div>
+
+        <h3 style="margin-top: 1rem; color: var(--text-main);">{{ router.name }}</h3>
+        <p class="text-muted" style="font-size: 0.9rem;">{{ router.ip_address }}</p>
+
+        <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+            <form action="{{ url_for('admin.router_delete', id=router.id) }}" method="POST"
+                onsubmit="return confirm('Disconnect router?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit"
+                    style="padding: 0.5rem; border: 1px solid var(--border-color); background: none; color: #ff4d4d; border-radius: 4px; cursor: pointer;">
+                    <span class="material-icons-outlined" style="font-size: 1.2rem;">delete</span>
+                </button>
+            </form>
+            <a href="{{ url_for('admin.router_script', id=router.id) }}"
+                style="padding: 0.5rem; text-decoration: none; border: 1px solid var(--border-color); color: var(--accent-orange); border-radius: 4px; display: flex; align-items: center; justify-content: center;"
+                title="Download Setup Script">
+                <span class="material-icons-outlined" style="font-size: 1.2rem;">download</span>
+            </a>
+            <button
+                style="padding: 0.5rem; border: 1px solid var(--border-color); background: none; color: var(--text-muted); border-radius: 4px; cursor: pointer;">
+                Connect
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Router Modal -->
+<div id="addRouterModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000;">
+    <div
+        style="background: var(--bg-card); width: 400px; margin: 100px auto; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-color); position: relative;">
+        <h2>Connect New Node</h2>
+        <form method="POST" action="{{ url_for('admin.router_add') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Router Name</label>
+                <input type="text" name="name" placeholder="Core-Router-1" required
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">IP Address /
+                    Domain</label>
+                <input type="text" name="ip_address" placeholder="192.168.88.1" required
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">API Username</label>
+                <input type="text" name="username" placeholder="admin" required
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">API Password</label>
+                <input type="password" name="password" required
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+            </div>
+
+            <div style="text-align: right;">
+                <button type="button" onclick="document.getElementById('addRouterModal').style.display='none'"
+                    style="background: none; border: 1px solid var(--border-color); color: var(--text-muted); padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer; margin-right: 1rem;">Cancel</button>
+                <button type="submit"
+                    style="background: var(--accent-orange); border: none; color: white; padding: 0.8rem 1.5rem; border-radius: 8px; cursor: pointer;">Connect</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

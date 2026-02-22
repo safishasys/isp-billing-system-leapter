@@ -1,0 +1,28 @@
+{% extends "layouts/customer.html" %}
+
+{% block title %}Buy Plan{% endblock %}
+
+{% block customer_content %}
+<h2 style="margin-bottom: 1.5rem;">Choose a Plan</h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+    {% for plan in plans %}
+    <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0;">
+        <div>
+            <h3 style="margin-top: 0; font-size: 1.2rem; color: #1e293b;">{{ plan.name_plan }}</h3>
+            <div style="font-size: 2rem; font-weight: bold; color: #3b82f6; margin: 1rem 0;">
+                {{ plan.price }} <span style="font-size: 1rem; color: #64748b; font-weight: normal;">/ {{ plan.validity
+                    }} {{ plan.validity_unit }}</span>
+            </div>
+            <ul style="list-style: none; padding: 0; margin-bottom: 1.5rem; color: #64748b; font-size: 0.9rem;">
+                <li style="margin-bottom: 0.5rem;">✓ Full Speed Access</li>
+                <li style="margin-bottom: 0.5rem;">✓ Unlimited Devices</li>
+                <li>✓ 24/7 Support</li>
+            </ul>
+        </div>
+        <a href="{{ url_for('customer.buy_plan', plan_id=plan.id) }}" class="btn btn-primary"
+            style="text-align: center;">Select Plan</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

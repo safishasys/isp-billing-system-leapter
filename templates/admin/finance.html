@@ -1,0 +1,195 @@
+{% extends "layouts/admin.html" %}
+
+{% block page_title %}FINANCIAL OVERVIEW{% endblock %}
+
+{% block admin_content %}
+<div style="margin-bottom: 2rem;">
+    <!-- Tab Controls -->
+    <div style="display: flex; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+        <button onclick="switchTab('revenue')" id="tab-revenue" class="tab-btn active"
+            style="background: none; border: none; color: white; padding: 0.5rem 1rem; cursor: pointer; border-bottom: 2px solid var(--accent-orange); font-weight: 600;">REVENUE</button>
+        <button onclick="switchTab('expenses')" id="tab-expenses" class="tab-btn"
+            style="background: none; border: none; color: var(--text-muted); padding: 0.5rem 1rem; cursor: pointer;">EXPENSES</button>
+        <button onclick="switchTab('profit')" id="tab-profit" class="tab-btn"
+            style="background: none; border: none; color: var(--text-muted); padding: 0.5rem 1rem; cursor: pointer;">NET
+            PROFIT</button>
+    </div>
+</div>
+
+<!-- REVENUE TAB -->
+<div id="content-revenue" class="tab-content">
+    <div class="card-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 2rem;">
+        <!-- Daily -->
+        <div class="card glow-box">
+            <span class="stat-label">TODAY</span>
+            <div class="stat-value text-orange">{{ revenue.day }} <span
+                    style="font-size: 1rem; color: var(--text-muted);">KES</span></div>
+        </div>
+        <!-- Weekly -->
+        <div class="card">
+            <span class="stat-label">THIS WEEK</span>
+            <div class="stat-value text-orange">{{ revenue.week }} <span
+                    style="font-size: 1rem; color: var(--text-muted);">KES</span></div>
+        </div>
+        <!-- Monthly -->
+        <div class="card">
+            <span class="stat-label">THIS MONTH</span>
+            <div class="stat-value text-orange">{{ revenue.month }} <span
+                    style="font-size: 1rem; color: var(--text-muted);">KES</span></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Recent Income</h3>
+        <p class="text-muted">See Transactions Log for details.</p>
+        <a href="{{ url_for('admin.finance_transactions') }}" class="btn btn-sm"
+            style="border: 1px solid var(--border-color); color: white; padding: 0.5rem; text-decoration: none;">View
+            All Transactions</a>
+    </div>
+</div>
+
+<!-- EXPENSES TAB -->
+<div id="content-expenses" class="tab-content" style="display: none;">
+    <div class="card-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 2rem;">
+        <!-- Daily -->
+        <div class="card" style="border-color: #ff4d4d;">
+            <span class="stat-label">TODAY</span>
+            <div class="stat-value" style="color: #ff4d4d;">{{ expenses.day }} <span
+                    style="font-size: 1rem; color: var(--text-muted);">KES</span></div>
+        </div>
+        <!-- Weekly -->
+        <div class="card">
+            <span class="stat-label">THIS WEEK</span>
+            <div class="stat-value" style="color: #ff4d4d;">{{ expenses.week }} <span
+                    style="font-size: 1rem; color: var(--text-muted);">KES</span></div>
+        </div>
+        <!-- Monthly -->
+        <div class="card">
+            <span class="stat-label">THIS MONTH</span>
+            <div class="stat-value" style="color: #ff4d4d;">{{ expenses.month }} <span
+                    style="font-size: 1rem; color: var(--text-muted);">KES</span></div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+        <!-- Expense List -->
+        <div class="card">
+            <h3>Expense Log</h3>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color); text-align: left;">
+                        <th style="padding: 0.5rem;">Date</th>
+                        <th style="padding: 0.5rem;">Description</th>
+                        <th style="padding: 0.5rem;">Category</th>
+                        <th style="padding: 0.5rem;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exp in expense_list %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 0.8rem 0.5rem; color: var(--text-muted);">{{ exp.date.strftime('%Y-%m-%d')
+                            }}</td>
+                        <td style="padding: 0.8rem 0.5rem;">{{ exp.description }}</td>
+                        <td style="padding: 0.8rem 0.5rem;"><span class="badge"
+                                style="background: rgba(255,255,255,0.1);">{{ exp.category }}</span></td>
+                        <td style="padding: 0.8rem 0.5rem; color: #ff4d4d;">-{{ exp.amount }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="padding: 1rem; text-align: center;">No expenses recorded.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Add Expense Form -->
+        <div class="card">
+            <h3>Add Expense</h3>
+            <form action="{{ url_for('admin.expense_add') }}" method="POST" style="margin-top: 1rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Description</label>
+                    <input type="text" name="description" placeholder="e.g. Internet Bill" required
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Amount</label>
+                    <input type="number" step="0.01" name="amount" placeholder="0.00" required
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                </div>
+
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Category</label>
+                    <select name="category"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                        <option value="General">General</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Rent">Rent</option>
+                        <option value="Salary">Salary</option>
+                        <option value="Equipment">Equipment</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Date</label>
+                    <input type="date" name="date"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                </div>
+
+                <button type="submit"
+                    style="width: 100%; background: #ff4d4d; border: none; color: white; padding: 0.8rem; border-radius: 4px; cursor: pointer; font-weight: 600;">LOG
+                    EXPENSE</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- PROFIT TAB -->
+<div id="content-profit" class="tab-content" style="display: none;">
+    <div class="card-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+        <!-- Daily -->
+        <div class="card">
+            <span class="stat-label">TODAY NET</span>
+            <div class="stat-value" style="color: {% if net.day >= 0 %}#00ff7f{% else %}#ff4d4d{% endif %};">{{ net.day
+                }}</div>
+        </div>
+        <!-- Weekly -->
+        <div class="card">
+            <span class="stat-label">WEEKLY NET</span>
+            <div class="stat-value" style="color: {% if net.week >= 0 %}#00ff7f{% else %}#ff4d4d{% endif %};">{{
+                net.week }}</div>
+        </div>
+        <!-- Monthly -->
+        <div class="card">
+            <span class="stat-label">MONTHLY NET</span>
+            <div class="stat-value" style="color: {% if net.month >= 0 %}#00ff7f{% else %}#ff4d4d{% endif %};">{{
+                net.month }}</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabName) {
+        // Hide all content
+        document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+        // Deactivate all buttons
+        document.querySelectorAll('.tab-btn').forEach(el => {
+            el.style.borderBottom = 'none';
+            el.style.color = 'var(--text-muted)';
+            el.classList.remove('active');
+        });
+
+        // Show selected
+        document.getElementById('content-' + tabName).style.display = 'block';
+
+        // Activate button
+        const btn = document.getElementById('tab-' + tabName);
+        btn.style.borderBottom = '2px solid var(--accent-orange)';
+        btn.style.color = 'white';
+        btn.classList.add('active');
+    }
+</script>
+{% endblock %}

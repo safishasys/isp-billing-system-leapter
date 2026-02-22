@@ -1,0 +1,472 @@
+{% extends "layouts/admin.html" %}
+
+{% block page_title %}SYSTEM SETTINGS{% endblock %}
+
+{% block admin_content %}
+<div class="card" style="margin-bottom: 2rem; padding: 0.5rem 1rem;">
+    <!-- Tab Controls -->
+    <div style="display: flex; gap: 1rem; overflow-x: auto;">
+        <button onclick="switchTab('general')" id="tab-general" class="tab-btn active"
+            style="background: none; border: none; color: white; padding: 0.8rem 1rem; cursor: pointer; border-bottom: 2px solid var(--accent-orange); font-weight: 600; white-space: nowrap;">
+            <span class="material-icons-outlined"
+                style="vertical-align: middle; font-size: 1.2rem; margin-right: 5px;">business</span> GENERAL
+        </button>
+        <button onclick="switchTab('integrations')" id="tab-integrations" class="tab-btn"
+            style="background: none; border: none; color: var(--text-muted); padding: 0.8rem 1rem; cursor: pointer; white-space: nowrap;">
+            <span class="material-icons-outlined"
+                style="vertical-align: middle; font-size: 1.2rem; margin-right: 5px;">phonelink_ring</span> M-PESA & SMS
+        </button>
+        <button onclick="switchTab('radius')" id="tab-radius" class="tab-btn"
+            style="background: none; border: none; color: var(--text-muted); padding: 0.8rem 1rem; cursor: pointer; white-space: nowrap;">
+            <span class="material-icons-outlined"
+                style="vertical-align: middle; font-size: 1.2rem; margin-right: 5px;">router</span> RADIUS
+        </button>
+        <button onclick="switchTab('email')" id="tab-email" class="tab-btn"
+            style="background: none; border: none; color: var(--text-muted); padding: 0.8rem 1rem; cursor: pointer; white-space: nowrap;">
+            <span class="material-icons-outlined"
+                style="vertical-align: middle; font-size: 1.2rem; margin-right: 5px;">email</span> EMAIL
+        </button>
+        <button onclick="switchTab('hotspot')" id="tab-hotspot" class="tab-btn"
+            style="background: none; border: none; color: var(--text-muted); padding: 0.8rem 1rem; cursor: pointer; white-space: nowrap;">
+            <span class="material-icons-outlined"
+                style="vertical-align: middle; font-size: 1.2rem; margin-right: 5px;">wifi_tethering</span> HOTSPOT
+        </button>
+        <button onclick="switchTab('appearance')" id="tab-appearance" class="tab-btn"
+            style="background: none; border: none; color: var(--text-muted); padding: 0.8rem 1rem; cursor: pointer; white-space: nowrap;">
+            <span class="material-icons-outlined"
+                style="vertical-align: middle; font-size: 1.2rem; margin-right: 5px;">palette</span> APPEARANCE
+        </button>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('admin.settings_page') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- TAB: GENERAL -->
+    <div id="content-general" class="tab-content">
+        <div class="card-grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <!-- General Settings -->
+            <div class="card">
+                <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                    COMPANY INFO</h3>
+                <div class="form-group mb-4">
+                    <label>Company Name</label>
+                    <input type="text" name="CompanyName" value="{{ config.get('CompanyName', '') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>Address</label>
+                    <textarea name="CompanyAddress" rows="2" class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">{{ config.get('CompanyAddress', '') }}</textarea>
+                </div>
+                <div class="form-group mb-4">
+                    <label>Support Phone</label>
+                    <input type="text" name="CompanyPhone" value="{{ config.get('CompanyPhone', '') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>Support Email</label>
+                    <input type="email" name="CompanyEmail" value="{{ config.get('CompanyEmail', '') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+            </div>
+
+            <!-- Finance -->
+            <div class="card">
+                <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                    FINANCE & LOCALIZATION</h3>
+                <div class="form-group mb-4">
+                    <label>Currency Symbol</label>
+                    <input type="text" name="Currency" value="{{ config.get('Currency', 'KES') }}" class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>Invoice Prefix</label>
+                    <input type="text" name="InvoicePrefix" value="{{ config.get('InvoicePrefix', 'INV-') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>Default Tax Rate (%)</label>
+                    <input type="number" step="0.1" name="TaxRate" value="{{ config.get('TaxRate', '0') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>Timezone</label>
+                    <select name="Timezone"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                        <option value="Africa/Nairobi" {% if config.get('Timezone')=='Africa/Nairobi' %}selected{% endif
+                            %}>Africa/Nairobi (EAT)</option>
+                        <option value="UTC" {% if config.get('Timezone')=='UTC' %}selected{% endif %}>UTC</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: M-PESA & SMS -->
+    <div id="content-integrations" class="tab-content" style="display: none;">
+        <div class="card-grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <!-- M-PESA -->
+            <div class="card">
+                <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                    M-PESA (DARAJA)</h3>
+                <div class="form-group mb-4">
+                    <label>Environment</label>
+                    <select name="MPESA_ENV" class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                        <option value="development" {% if config.get('MPESA_ENV') !='production' %}selected{% endif %}>
+                            Sandbox (Dev)</option>
+                        <option value="production" {% if config.get('MPESA_ENV')=='production' %}selected{% endif %}>
+                            Production (Live)</option>
+                    </select>
+                </div>
+                <div class="form-group mb-4">
+                    <label>Consumer Key</label>
+                    <input type="password" name="MPESA_CONSUMER_KEY" value="{{ config.get('MPESA_CONSUMER_KEY', '') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>Consumer Secret</label>
+                    <input type="password" name="MPESA_CONSUMER_SECRET"
+                        value="{{ config.get('MPESA_CONSUMER_SECRET', '') }}" class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>Passkey</label>
+                    <input type="password" name="MPESA_PASSKEY" value="{{ config.get('MPESA_PASSKEY', '') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>Shortcode</label>
+                    <input type="text" name="MPESA_SHORTCODE" value="{{ config.get('MPESA_SHORTCODE', '') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>Callback URL</label>
+                    <input type="url" name="MPESA_CALLBACK_BASE_URL"
+                        value="{{ config.get('MPESA_CALLBACK_BASE_URL', '') }}" class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+            </div>
+
+            <!-- SMS -->
+            <div class="card">
+                <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                    SMS GATEWAY</h3>
+                <div class="form-group mb-4">
+                    <label>Provider</label>
+                    <select name="SMS_PROVIDER" class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                        <option value="None" {% if not config.get('SMS_PROVIDER') or config.get('SMS_PROVIDER')=='None'
+                            %}selected{% endif %}>Disabled</option>
+                        <option value="AfricasTalking" {% if config.get('SMS_PROVIDER')=='AfricasTalking' %}selected{%
+                            endif %}>Africa's Talking</option>
+                        <option value="Twilio" {% if config.get('SMS_PROVIDER')=='Twilio' %}selected{% endif %}>Twilio
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group mb-4">
+                    <label>Username / SID</label>
+                    <input type="text" name="SMS_USERNAME" value="{{ config.get('SMS_USERNAME', '') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>API Key / Token</label>
+                    <input type="password" name="SMS_API_KEY" value="{{ config.get('SMS_API_KEY', '') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+                <div class="form-group mb-4">
+                    <label>Sender ID</label>
+                    <input type="text" name="SMS_SENDER_ID" value="{{ config.get('SMS_SENDER_ID', '') }}"
+                        class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TAB: RADIUS -->
+    <div id="content-radius" class="tab-content" style="display: none;">
+        <div class="card-grid" style="grid-template-columns: 1fr;">
+            <!-- RADIUS -->
+            <div class="card">
+                <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                    NETWORK AUTHENTICATION (RADIUS)</h3>
+                <div class="card-grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="form-group">
+                        <label>Enable RADIUS</label>
+                        <select name="RADIUS_ENABLED" class="form-control"
+                            style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                            <option value="0" {% if config.get('RADIUS_ENABLED') !='1' %}selected{% endif %}>Disabled
+                                (Direct Router API)</option>
+                            <option value="1" {% if config.get('RADIUS_ENABLED')=='1' %}selected{% endif %}>Enabled
+                                (FreeRADIUS DB)</option>
+                        </select>
+                        <small class="text-muted" style="display: block; margin-top: 5px;">Requires external FreeRADIUS
+                            server configured to use this database.</small>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: center;">
+                        <p class="text-muted"
+                            style="margin: 0; font-style: italic; border-left: 3px solid var(--accent-orange); padding-left: 10px;">
+                            When enabled, user credentials and plan limits are synced to 'radcheck', 'radreply', and
+                            'radusergroup' tables.<br>
+                            MikroTik routers must be configured to auth against your RADIUS server IP.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: EMAIL -->
+    <div id="content-email" class="tab-content" style="display: none;">
+        <div class="card">
+            <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">SMTP
+                SETTINGS</h3>
+            <div class="form-group mb-4">
+                <label>SMTP Server</label>
+                <input type="text" name="MAIL_SERVER" value="{{ config.get('MAIL_SERVER', '') }}" class="form-control"
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+            </div>
+            <div class="form-group mb-4">
+                <label>Port</label>
+                <input type="number" name="MAIL_PORT" value="{{ config.get('MAIL_PORT', '587') }}" class="form-control"
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+            </div>
+            <div class="form-group mb-4">
+                <label>Username</label>
+                <input type="text" name="MAIL_USERNAME" value="{{ config.get('MAIL_USERNAME', '') }}"
+                    class="form-control"
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+            </div>
+            <div class="form-group mb-4">
+                <label>Password</label>
+                <input type="password" name="MAIL_PASSWORD" value="{{ config.get('MAIL_PASSWORD', '') }}"
+                    class="form-control"
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+            </div>
+            <div class="form-group mb-4">
+                <label>Default Sender</label>
+                <input type="text" name="MAIL_DEFAULT_SENDER" value="{{ config.get('MAIL_DEFAULT_SENDER', '') }}"
+                    class="form-control"
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: HOTSPOT -->
+    <div id="content-hotspot" class="tab-content" style="display: none;">
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                HOTSPOT SETTINGS</h3>
+
+            <div class="card-grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div class="form-group">
+                    <label>Username Prefix <span style="color: #ff4d4d;">*</span></label>
+                    <input type="text" name="HotspotPrefix" value="{{ config.get('HotspotPrefix', '') }}"
+                        placeholder="e.g. v (v1234)" class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                    <small class="text-muted">Used when generating usernames automatically.</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Template <span style="color: #ff4d4d;">*</span></label>
+                    <select name="HotspotTemplate" class="form-control"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                        <option value="Simple" {% if config.get('HotspotTemplate')=='Simple' %}selected{% endif %}>
+                            Simple</option>
+                        <option value="Modern" {% if config.get('HotspotTemplate')=='Modern' %}selected{% endif %}>
+                            Modern</option>
+                        <option value="Corporate" {% if config.get('HotspotTemplate')=='Corporate' %}selected{% endif
+                            %}>Corporate</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Captive Portal Language</label>
+                    <select name="CaptiveLang"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                        <option value="en" {% if config.get('CaptiveLang')=='en' %}selected{% endif %}>English</option>
+                        <option value="sw" {% if config.get('CaptiveLang')=='sw' %}selected{% endif %}>Swahili</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Prune Inactive Users</label>
+                    <select name="PruneInactiveDays"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                        <option value="Never" {% if config.get('PruneInactiveDays')=='Never' %}selected{% endif %}>Never
+                        </option>
+                        <option value="30" {% if config.get('PruneInactiveDays')=='30' %}selected{% endif %}>After 30
+                            Days</option>
+                        <option value="90" {% if config.get('PruneInactiveDays')=='90' %}selected{% endif %}>After 90
+                            Days</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>Redirect URL</label>
+                <input type="url" name="RedirectUrl" value="{{ config.get('RedirectUrl', '') }}"
+                    placeholder="https://www.google.com" class="form-control"
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                <small class="text-muted">Where to send users after they log in.</small>
+            </div>
+
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>Template Background</label>
+                <div
+                    style="border: 1px dashed var(--border-color); padding: 2rem; text-align: center; border-radius: 8px;">
+                    {% if config.get('HotspotBgImage') %}
+                    <div style="margin-bottom: 1rem;">
+                        <img src="{{ url_for('static', filename=config.get('HotspotBgImage')) }}"
+                            style="max-height: 100px; border-radius: 4px;">
+                    </div>
+                    {% endif %}
+                    <input type="file" name="HotspotBgImage" accept="image/*" style="width: 100%;">
+                    <p class="text-muted" style="margin-top: 0.5rem;">Upload a new image to replace current.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Purchase Instructions -->
+        <div class="card">
+            <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+                PURCHASE INSTRUCTIONS</h3>
+            <p class="text-muted">Steps shown to users on the captive portal.</p>
+
+            <div id="instructions-container">
+                {% for instr in config.parsed_instructions %}
+                <div class="instruction-row"
+                    style="display: grid; grid-template-columns: 80px 1fr 50px; gap: 1rem; margin-bottom: 1rem; align-items: center;">
+                    <div>
+                        <input type="number" name="instruction_step[]" value="{{ instr.step }}" class="form-control"
+                            placeholder="#"
+                            style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                    </div>
+                    <div>
+                        <input type="text" name="instruction_text[]" value="{{ instr.text }}" class="form-control"
+                            placeholder="Instruction text"
+                            style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                    </div>
+                    <div>
+                        <button type="button" onclick="this.closest('.instruction-row').remove()"
+                            style="background: none; border: none; color: #ff4d4d; cursor: pointer;">
+                            <span class="material-icons-outlined">delete</span>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="button" onclick="addInstruction()" class="btn btn-sm"
+                style="background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--border-color); padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer;">
+                + Add Instruction
+            </button>
+        </div>
+    </div>
+
+    <!-- TAB: APPEARANCE -->
+    <div id="content-appearance" class="tab-content" style="display: none;">
+        <div class="card">
+            <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">THEME
+            </h3>
+            <div class="card-grid" style="grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div>
+                    <label>Accent Color (Hex)</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <input type="color" name="ThemeColor" value="{{ config.get('ThemeColor', '#ff6b00') }}"
+                            style="width: 50px; height: 50px; padding: 0; background: none; border: none; cursor: pointer;">
+                        <input type="text" name="ThemeColorText" value="{{ config.get('ThemeColor', '#ff6b00') }}"
+                            readonly
+                            style="flex: 1; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                    </div>
+                </div>
+                <div>
+                    <label>Mode</label>
+                    <select name="ThemeMode"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+                        <option value="dark" selected>Dark (Default)</option>
+                        <option value="light" disabled>Light (Coming Soon)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div
+        style="position: sticky; bottom: 20px; background: var(--bg-card); padding: 1rem; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; box-shadow: 0 -5px 20px rgba(0,0,0,0.5); margin-top: 2rem; border-radius: 8px;">
+        <button type="submit" class="btn"
+            style="background: #00ff7f; color: #000; border: none; padding: 1rem 2rem; font-weight: 700; border-radius: 4px; cursor: pointer;">
+            SAVE ALL SETTINGS
+        </button>
+    </div>
+</form>
+
+<script>
+    function switchTab(tabName) {
+        // Hide all
+        document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.tab-btn').forEach(el => {
+            el.style.borderBottom = 'none';
+            el.style.color = 'var(--text-muted)';
+            el.classList.remove('active');
+        });
+
+        // Show selected
+        document.getElementById('content-' + tabName).style.display = 'block';
+
+        // Activate button
+        const btn = document.getElementById('tab-' + tabName);
+        btn.style.borderBottom = '2px solid var(--accent-orange)';
+        btn.style.color = 'white';
+        btn.classList.add('active');
+    }
+
+    // Color Picker Sync
+    const colorInput = document.querySelector('input[name="ThemeColor"]');
+    const textInput = document.querySelector('input[name="ThemeColorText"]');
+    if (colorInput && textInput) {
+        colorInput.addEventListener('input', (e) => {
+            textInput.value = e.target.value;
+            document.documentElement.style.setProperty('--accent-orange', e.target.value);
+        });
+    }
+
+    // Dynamic Instructions
+    function addInstruction() {
+        const container = document.getElementById('instructions-container');
+        const count = container.children.length + 1;
+        const html = `
+        <div class="instruction-row" style="display: grid; grid-template-columns: 80px 1fr 50px; gap: 1rem; margin-bottom: 1rem; align-items: center;">
+            <div>
+                <input type="number" name="instruction_step[]" value="${count}" class="form-control" placeholder="#" 
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+            </div>
+            <div>
+                <input type="text" name="instruction_text[]" class="form-control" placeholder="Instruction text" 
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white;">
+            </div>
+            <div>
+                <button type="button" onclick="this.closest('.instruction-row').remove()" style="background: none; border: none; color: #ff4d4d; cursor: pointer;">
+                    <span class="material-icons-outlined">delete</span>
+                </button>
+            </div>
+        </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+    }
+</script>
+{% endblock %}

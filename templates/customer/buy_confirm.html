@@ -1,0 +1,39 @@
+{% extends "layouts/customer.html" %}
+
+{% block title %}Confirm Payment{% endblock %}
+
+{% block customer_content %}
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+    <h2 style="margin-top: 0;">Confirm Payment</h2>
+    <div style="background: #f1f5f9; padding: 1rem; border-radius: 0.5rem; margin: 1.5rem 0;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span style="color: #64748b;">Plan:</span>
+            <strong>{{ plan.name_plan }}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span style="color: #64748b;">Duration:</span>
+            <strong>{{ plan.validity }} {{ plan.validity_unit }}</strong>
+        </div>
+        <div
+            style="display: flex; justify-content: space-between; border-top: 1px solid #cbd5e1; padding-top: 0.5rem; margin-top: 0.5rem;">
+            <span style="color: #1e293b; font-weight: 600;">Total:</span>
+            <strong style="color: #3b82f6; font-size: 1.2rem;">{{ plan.price }}</strong>
+        </div>
+    </div>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #475569;">Confirm M-PESA Phone
+                Number</label>
+            <input type="tel" name="phone" value="{{ user.phonenumber or '' }}" required
+                style="width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; font-size: 1rem;">
+            <small style="color: #64748b; display: block; margin-top: 0.5rem;">Usually starts with 07... or
+                01...</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1rem;">Pay Now via
+            M-PESA</button>
+    </form>
+</div>
+{% endblock %}

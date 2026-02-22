@@ -1,0 +1,195 @@
+{% extends "layouts/admin.html" %}
+
+{% block page_title %}VOUCHER MANAGEMENT{% endblock %}
+
+{% block admin_content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <!-- Search -->
+        <form method="GET" style="display: flex; gap: 0.5rem; flex: 1; max-width: 400px;">
+            <input type="text" name="search" placeholder="Search voucher code..." value="{{ search or '' }}"
+                style="flex: 1; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+            <button type="submit" class="btn"
+                style="background: var(--accent-orange); color: white; border: none; padding: 0 1.5rem; border-radius: 4px; cursor: pointer;">
+                <span class="material-icons-outlined" style="vertical-align: middle;">search</span>
+            </button>
+        </form>
+
+        <!-- Actions -->
+        <div>
+            <button onclick="document.getElementById('generateModal').style.display='flex'" class="btn"
+                style="background: #00ff7f; color: #000; border: none; padding: 0.8rem 1.5rem; border-radius: 4px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                <span class="material-icons-outlined">confirmation_number</span> GENERATE BATCH
+            </button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+            <thead>
+                <tr style="border-bottom: 1px solid var(--border-color); text-align: left; color: var(--text-muted);">
+                    <th style="padding: 1rem 0.5rem;">CODE</th>
+                    <th style="padding: 1rem 0.5rem;">PLAN</th>
+                    <th style="padding: 1rem 0.5rem;">ROUTER</th>
+                    <th style="padding: 1rem 0.5rem;">TYPE</th>
+                    <th style="padding: 1rem 0.5rem;">STATUS</th>
+                    <th style="padding: 1rem 0.5rem; text-align: right;">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for voucher in pagination.items %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s;">
+                    <td style="padding: 1rem 0.5rem; font-family: monospace; font-size: 1rem; color: white;">
+                        {{ voucher.code }}
+                    </td>
+                    <td style="padding: 1rem 0.5rem;">
+                        {{ voucher.plan_name }}
+                    </td>
+                    <td style="padding: 1rem 0.5rem; color: var(--text-muted);">
+                        {{ voucher.routers }}
+                    </td>
+                    <td style="padding: 1rem 0.5rem;">
+                        <span class="badge" style="background: rgba(255,255,255,0.1);">{{ voucher.type }}</span>
+                    </td>
+                    <td style="padding: 1rem 0.5rem;">
+                        {% if voucher.status == 'unused' %}
+                        <span class="badge badge-success">Active</span>
+                        {% else %}
+                        <span class="badge badge-error">{{ voucher.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1rem 0.5rem; text-align: right;">
+                        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                            <!-- Print -->
+                            <a href="{{ url_for('admin.voucher_print', id=voucher.id) }}" target="_blank" title="Print"
+                                style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 4px; text-decoration: none;">
+                                <span class="material-icons-outlined" style="font-size: 1.2rem;">print</span>
+                            </a>
+                            <!-- Delete -->
+                            <form method="POST" action="{{ url_for('admin.voucher_delete', id=voucher.id) }}"
+                                onsubmit="return confirm('Delete this voucher?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" title="Delete"
+                                    style="background: rgba(255,77,77,0.1); color: #ff4d4d; border: 1px solid rgba(255,77,77,0.3); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 4px; cursor: pointer;">
+                                    <span class="material-icons-outlined" style="font-size: 1.2rem;">delete</span>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                        No vouchers found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 0.5rem;">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('admin.vouchers_list', page=pagination.prev_num, search=search) }}"
+            style="background: rgba(255,255,255,0.05); color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px;">&laquo;
+            Prev</a>
+        {% endif %}
+
+        <span style="padding: 0.5rem 1rem; color: var(--text-muted);">Page {{ pagination.page }} of {{ pagination.pages
+            }}</span>
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('admin.vouchers_list', page=pagination.next_num, search=search) }}"
+            style="background: rgba(255,255,255,0.05); color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px;">Next
+            &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal Overlay: Generate -->
+<div id="generateModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+    <div class="card" style="width: 100%; max-width: 500px; position: relative; animation: slideIn 0.3s;">
+        <button onclick="document.getElementById('generateModal').style.display='none'"
+            style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.5rem;">&times;</button>
+
+        <h2 style="margin-bottom: 1.5rem; color: white;">Generate Batch</h2>
+
+        <form method="POST" action="{{ url_for('admin.vouchers_generate') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Plan</label>
+                <select name="plan_id" required
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                    {% for plan in plans %}
+                    <option value="{{ plan.id }}">{{ plan.name_plan }} - {{ plan.price }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Router</label>
+                <select name="router" required
+                    style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                    {% for r in routers %}
+                    <option value="{{ r.name }}">{{ r.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Count</label>
+                    <input type="number" name="count" value="10" min="1" max="500" required
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                </div>
+                <div>
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Type</label>
+                    <select name="type"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                        <option value="Hotspot">Hotspot</option>
+                        <option value="PPPoE">PPPoE</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div>
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Prefix</label>
+                    <input type="text" name="prefix" placeholder="e.g. SEP-"
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                </div>
+                <div>
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Code Length</label>
+                    <input type="number" name="length" value="12" min="6" max="20" required
+                        style="width: 100%; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: 4px;">
+                </div>
+            </div>
+
+            <button type="submit"
+                style="width: 100%; background: #00ff7f; color: #000; border: none; padding: 1rem; border-radius: 4px; font-weight: 600; cursor: pointer;">
+                GENERATE NOW
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+    @keyframes slideIn {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+</style>
+{% endblock %}

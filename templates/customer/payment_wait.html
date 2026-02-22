@@ -1,0 +1,60 @@
+{% extends "layouts/customer.html" %}
+
+{% block page_title %}PROCESSING PAYMENT{% endblock %}
+
+{% block customer_content %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <div style="margin-bottom: 2rem;">
+        <div class="pulse-dot"
+            style="width: 60px; height: 60px; background: var(--accent-orange); margin: 0 auto; animation: pulse 1.5s infinite;">
+        </div>
+    </div>
+
+    <h2>Please Check Your Phone</h2>
+    <p class="text-muted">Enter your M-PESA PIN to complete the transaction.</p>
+
+    <div id="status-message" style="margin-top: 1rem; color: var(--text-orange);">Waiting for confirmation...</div>
+
+    <div style="margin-top: 2rem;">
+        <button onclick="window.location.reload()"
+            style="background: none; border: 1px solid var(--border-color); padding: 0.5rem 1rem; color: var(--text-muted); cursor: pointer; border-radius: var(--radius-md);">
+            Refresh Status
+        </button>
+    </div>
+</div>
+
+<script>
+    const checkoutId = "{{ checkout_id }}";
+    const statusDiv = document.getElementById('status-message');
+
+    function checkStatus() {
+        console.log("Checking status...");
+        fetch(`/customer/payment/status/${checkoutId}`)
+            .then(response => response.json())
+            .then(data => {
+                console.log("Status:", data.status);
+                if (data.status === 'paid') {
+                    statusDiv.innerHTML = "Payment Success! Redirecting...";
+                    statusDiv.style.color = "#00ff7f";
+                    setTimeout(() => {
+                        window.location.href = "{{ url_for('customer.dashboard') }}";
+                    }, 1000);
+                } else if (data.status === 'failed') {
+                    statusDiv.innerHTML = "Payment Failed: " + (data.message || "Unknown error");
+                    statusDiv.style.color = "#ff4d4d";
+                } else {
+                    // Still pending, keep polling
+                    setTimeout(checkStatus, 3000);
+                }
+            })
+            .catch(err => {
+                console.error("Error polling:", err);
+                statusDiv.innerHTML = "Connection Error. Retrying...";
+                setTimeout(checkStatus, 5000);
+            });
+    }
+
+    // Start polling after 2 seconds
+    setTimeout(checkStatus, 2000);
+</script>
+{% endblock %}

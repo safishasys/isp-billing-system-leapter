@@ -1,0 +1,52 @@
+{% extends "layouts/admin.html" %}
+{% block title %}Recharge — VVL{% endblock %}
+{% block page_title %}Manual Recharge{% endblock %}
+
+{% block admin_content %}
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h3>Activate Subscription</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.billing_recharge') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label>Customer</label>
+                <select name="customer_id" required style="width: 100%; padding: 10px;">
+                    <option value="">-- Select Customer --</option>
+                    {% for c in customers %}
+                    <option value="{{ c.id }}" {% if pre_customer_id==c.id %}selected{% endif %}>
+                        {{ c.username }} ({{ c.fullname }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Plan</label>
+                <select name="plan_id" required style="width: 100%; padding: 10px;">
+                    <option value="">-- Select Plan --</option>
+                    {% for p in plans %}
+                    <option value="{{ p.id }}">{{ p.name_plan }} - ${{ p.price }} ({{ p.type }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Router</label>
+                <select name="router" required style="width: 100%; padding: 10px;">
+                    <option value="">-- Select Router --</option>
+                    {% for r in routers %}
+                    <option value="{{ r.name }}">{{ r.name }} ({{ r.ip_address }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-actions" style="margin-top: 20px;">
+                <button type="submit" class="btn btn-primary btn-block">Recharge Now</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "layouts/base.html" %}
+{% block body_class %}agent-layout{% endblock %}
+
+{% block head_extra %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme_phoenix.css') }}">
+<style>
+    /* Mobile-first adjustments for Agent */
+    .app-container {
+        flex-direction: column;
+        /* Stack vertically on mobile */
+    }
+
+    .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        gap: 1rem;
+    }
+
+    /* Hide some text on very small screens? */
+    @media (max-width: 768px) {
+        .nav-text {
+            display: none;
+        }
+    }
+
+    @media (min-width: 769px) {
+        .app-container {
+            flex-direction: row;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            flex-direction: column;
+            padding: 2rem;
+            border-right: 1px solid var(--border-color);
+            border-bottom: none;
+            justify-content: flex-start;
+        }
+
+        .sidebar-nav {
+            flex-direction: column;
+            width: 100%;
+            margin-top: 2rem;
+        }
+
+        .nav-text {
+            display: inline;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-container">
+    <aside class="sidebar">
+        <div class="brand" style="font-size: 1.2rem;">Nux<span class="text-orange">Agent</span></div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('agent.dashboard') }}" class="nav-item active">
+                <span class="material-icons-outlined">dashboard</span> <span class="nav-text">Dashboard</span>
+            </a>
+            <!-- Placeholders for future routes -->
+            <a href="#" class="nav-item">
+                <span class="material-icons-outlined">person_add</span> <span class="nav-text">New User</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="material-icons-outlined">receipt</span> <span class="nav-text">Sales</span>
+            </a>
+            <a href="{{ url_for('agent.logout') }}" class="nav-item" style="color: #ff4d4d; margin-top: auto;">
+                <span class="material-icons-outlined">logout</span> <span class="nav-text">Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content" style="padding-bottom: 80px;">
+        <!-- Mobile Header -->
+        <div style="margin-bottom: 2rem;">
+            <h2 style="font-size: 1.2rem; color: var(--text-muted);">{% block page_title %}DASHBOARD{% endblock %}</h2>
+            <div style="font-size: 0.9rem; color: var(--text-main);">Welcome, {{ current_user.fullname }}</div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div style="margin-bottom: 20px;">
+            {% for category, message in messages %}
+            <div class="badge badge-{{ category }}" style="display: block; padding: 1rem; margin-bottom: 0.5rem;">{{
+                message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block agent_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

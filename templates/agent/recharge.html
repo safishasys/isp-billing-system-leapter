@@ -1,0 +1,77 @@
+{% extends "layouts/agent.html" %}
+
+{% block page_title %}CASH RECHARGE{% endblock %}
+
+{% block agent_content %}
+<div class="card" style="max-width: 600px; margin: 0 auto; padding: 2rem;">
+
+    <!-- Step 1: Search Customer -->
+    <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 2rem;">
+        <h3 style="margin-top: 0; font-size: 1rem; color: var(--text-muted); text-transform: uppercase;">1. Find
+            Customer</h3>
+        <form method="GET" action="{{ url_for('agent.recharge') }}"
+            style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Username or Phone..."
+                style="flex: 1; padding: 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: var(--radius-md);">
+            <button type="submit"
+                style="padding: 0.8rem 1.2rem; background: var(--bg-card-hover); border: 1px solid var(--border-color); color: white; border-radius: var(--radius-md); cursor: pointer;">
+                <span class="material-icons-outlined" style="vertical-align: middle;">search</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Step 2: Select Customer & Plan -->
+    {% if customers %}
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h3 style="margin-top: 0; font-size: 1rem; color: var(--text-muted); text-transform: uppercase;">2. Select
+            Customer</h3>
+        <div
+            style="max-height: 200px; overflow-y: auto; margin-bottom: 2rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+            {% for c in customers %}
+            <label
+                style="display: block; padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; display: flex; align-items: center;">
+                <input type="radio" name="customer_id" value="{{ c.id }}" required
+                    style="width: auto; margin-right: 1rem;">
+                <div>
+                    <div style="font-weight: 600;">{{ c.fullname }} ({{ c.username }})</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">{{ c.phonenumber }} | Balance: {{
+                        c.balance }}</div>
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+
+        <h3 style="margin-top: 0; font-size: 1rem; color: var(--text-muted); text-transform: uppercase;">3. Select Plan
+        </h3>
+        <div style="margin-bottom: 2rem;">
+            <select name="plan_id" required
+                style="width: 100%; padding: 1rem; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); color: white; border-radius: var(--radius-md); font-size: 1rem;">
+                <option value="" disabled selected>-- Choose Plan --</option>
+                {% for p in plans %}
+                <option value="{{ p.id }}">{{ p.name_plan }} - {{ p.price }} KES ({{ p.validity }} {{ p.validity_unit
+                    }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" onclick="return confirm('Confirm cash payment and recharge?');"
+            style="width: 100%; padding: 1rem; background: var(--accent-orange); color: white; border: none; border-radius: var(--radius-md); font-weight: 700; font-size: 1rem; cursor: pointer; text-transform: uppercase;">
+            Process Payment
+        </button>
+    </form>
+    {% elif search_query %}
+    <div style="text-align: center; color: var(--text-muted); padding: 2rem;">
+        No customers found matching "{{ search_query }}".
+        <br><a href="{{ url_for('agent.customer_add') }}"
+            style="color: var(--accent-orange); margin-top: 1rem; display: inline-block;">Register New Customer?</a>
+    </div>
+    {% else %}
+    <div style="text-align: center; color: var(--text-muted); padding: 1rem;">
+        Search for a customer above to begin.
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "layouts/base.html" %}
+{% block title %}Customer Portal — VVL{% endblock %}
+{% block body_class %}page-customer-login{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h1>Customer Portal</h1>
+        <p class="subtitle">Manage Your Account</p>
+
+        <form method="POST" action="{{ url_for('auth.customer_login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="Your username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Don't have an account? Contact support.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
